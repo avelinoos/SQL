@@ -1,0 +1,15 @@
+DECLARE @valor NVARCHAR(100) = '11305'
+DECLARE @coluna NVARCHAR(128) = 'ID_FUNDO'
+DECLARE @sql NVARCHAR(MAX) = ''
+SELECT @sql = @sql + '
+SELECT ''' + TABLE_SCHEMA + '.' + TABLE_NAME + ''' AS Tabela,
+       ''' + COLUMN_NAME + ''' AS Coluna
+FROM ' + TABLE_SCHEMA + '.' + TABLE_NAME + '
+WHERE CAST(' + COLUMN_NAME + ' AS NVARCHAR) = ''' + @valor + '''
+UNION ALL'
+FROM INFORMATION_SCHEMA.COLUMNS
+WHERE DATA_TYPE IN ('int','bigint','smallint','numeric','decimal','float','nvarchar','varchar')
+  AND COLUMN_NAME = 'ID_FUNDO'
+SET @sql = LEFT(@sql, LEN(@sql) - 9)
+SET @sql = 'SELECT DISTINCT Tabela, Coluna FROM (' + @sql + ') AS resultado'
+EXEC sp_executesql @sql
